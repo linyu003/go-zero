@@ -238,20 +238,36 @@ func TestScanner_NextToken_document(t *testing.T) {
 	}
 }
 
-func TestScanner_NextToken_invalid_document(t *testing.T) {
-	var testData = []string{
-		"/*",
-		"/**",
-		"/***",
-		"/*/",
-		"/*/*",
-		"/*/**",
+func TestScanner_NextToken_wildcard_path(t *testing.T) {
+	var testData = []struct {
+		input  string
+		tokens []token.Type
+	}{
+		{
+			"/*",
+			[]token.Type{token.QUO, token.MUL},
+		},
+		{
+			"/**",
+			[]token.Type{token.QUO, token.MUL, token.MUL},
+		},
+		{
+			"/*action",
+			[]token.Type{token.QUO, token.MUL, token.IDENT},
+		},
+		{
+			"/forward/*action",
+			[]token.Type{token.QUO, token.IDENT, token.QUO, token.MUL, token.IDENT},
+		},
 	}
 	for _, v := range testData {
-		s, err := NewScanner("foo.api", v)
+		s, err := NewScanner("foo.api", v.input)
 		assert.NoError(t, err)
-		_, err = s.NextToken()
-		assertx.Error(t, err)
+		for _, expected := range v.tokens {
+			actual, err := s.NextToken()
+			assert.NoError(t, err)
+			assert.Equal(t, expected, actual.Type)
+		}
 	}
 }
 

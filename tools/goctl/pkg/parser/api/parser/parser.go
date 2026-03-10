@@ -396,12 +396,12 @@ func (p *Parser) parsePathExpr() *ast.PathExpr {
 		if p.peekTokenIs(token.LPAREN, token.Returns, token.AT_DOC, token.AT_HANDLER, token.SEMICOLON, token.RBRACE) {
 			break
 		}
-		if p.notExpectPeekTokenGotComment(p.curTokenNode().PeekFirstLeadingComment(), token.COLON, token.IDENT, token.INT) {
+		if p.notExpectPeekTokenGotComment(p.curTokenNode().PeekFirstLeadingComment(), token.COLON, token.IDENT, token.INT, token.MUL) {
 			return nil
 		}
 
 		// token ':' or IDENT
-		if p.notExpectPeekToken(token.COLON, token.IDENT, token.INT) {
+		if p.notExpectPeekToken(token.COLON, token.IDENT, token.INT, token.MUL) {
 			return nil
 		}
 
@@ -448,7 +448,7 @@ func (p *Parser) parsePathExpr() *ast.PathExpr {
 
 func (p *Parser) parsePathItem() []token.Token {
 	var list []token.Token
-	if !p.advanceIfPeekTokenIs(token.IDENT, token.INT) {
+	if !p.advanceIfPeekTokenIs(token.IDENT, token.INT, token.MUL) {
 		return nil
 	}
 	list = append(list, p.curTok)

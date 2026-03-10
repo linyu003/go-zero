@@ -1,0 +1,15 @@
+syntax = "v1"
+
+type ForwardRequest {
+	Action string `path:"action"`
+}
+
+type ForwardReply {
+	Code    int32  `json:"code"`
+	Message string `json:"message"`
+}
+
+service gateway-api {
+	@handler ForwardGet
+	get /forward/*action (ForwardRequest) returns (ForwardReply)
+}

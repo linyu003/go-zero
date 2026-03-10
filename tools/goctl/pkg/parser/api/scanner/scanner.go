@@ -54,7 +54,17 @@ func (s *Scanner) NextToken() (token.Token, error) {
 		case '/':
 			return s.scanLineComment(), nil
 		case '*':
-			return s.scanDocument()
+			// backup the state to support backtracking
+			lastPos, lastReadPos, lastCh := s.position, s.readPosition, s.ch
+			tok, err := s.scanDocument()
+			if err == nil {
+				return tok, nil
+			}
+			// if it is not a valid document, rollback and return a QUO token
+			s.position = lastPos
+			s.readPosition = lastReadPos
+			s.ch = lastCh
+			return s.newToken(token.QUO), nil
 		default:
 			return s.newToken(token.QUO), nil
 		}
